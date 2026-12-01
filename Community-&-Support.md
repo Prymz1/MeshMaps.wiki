@@ -8,9 +8,7 @@ Need help getting **MeshMaps** up and running, troubleshooting a Bluetooth LE ra
 
 | Need | Best Place | What to Include |
 | :--- | :--- | :--- |
-| **Setup Help & Q&A** | [GitHub Discussions — Q&A](https://github.com/Prymz1/MeshMaps/discussions) | OS, connection type (BLE / USB / TCP), and what you see in the UI |
-| **Feature Ideas & RF Requests** | [GitHub Discussions — Ideas](https://github.com/Prymz1/MeshMaps/discussions) | Use case, radio hardware, and how it helps field or desktop mapping |
-| **Mesh Show & Tell** | [GitHub Discussions — Show & Tell](https://github.com/Prymz1/MeshMaps/discussions) | Screenshots of your topology, Connectedness score, or KING site plans |
+| **Setup Help, Ideas & Show & Tell** | [Welcome to MeshMaps Discussions](https://github.com/Prymz1/MeshMaps/discussions) | OS, connection type (BLE / USB / TCP), radio hardware, screenshots, or feature ideas |
 | **Documentation & Guides** | [MeshMaps Wiki](https://github.com/Prymz1/MeshMaps/wiki) | Step-by-step setup, offline `.pmtiles` maps, Auto-Trace, and RF solver docs |
 | **Reproducible Bugs** | [GitHub Issues](https://github.com/Prymz1/MeshMaps/issues) | Installed version (`VERSION`), steps to reproduce, and relevant log output |
 
