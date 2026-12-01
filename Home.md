@@ -12,7 +12,7 @@ Welcome to the official **MeshMaps** documentation! MeshMaps is a self-hosted, o
 * **[[RF Engine & Optimal KING Site Planner]]** — 906.875 MHz Digital Surface Model (DEM + 3D buildings) propagation contours, Fresnel cross-sections, mast height optimization (`3m`–`30m`), and Click-to-Audit pins.
 * **[[Offline Maps & Routing]]** — Adding regional Protomaps `.pmtiles` basemaps, US Terrarium DEM elevation tiles, and offline Car / Bike / Foot GPS turn-by-turn routing.
 * **[[Architecture & Ports]]** — Container layout, Windows Host BLE bridge lifecycle, API endpoints, and troubleshooting logs.
-
+* **[[Community & Support]]** — Disscussion board, issues, community things! 
 ---
 
 ## ✨ Core Capabilities at a Glance
