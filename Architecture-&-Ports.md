@@ -1,54 +1,53 @@
 # 🏗️ Architecture & Ports
 
-MeshMaps splits responsibilities cleanly between four lightweight Docker containers and (on Windows) a native Host BLE watchdog daemon so Bluetooth LE hardware access, heavy NumPy RF ray-casting, and Nginx tile serving never block each other.
+MeshMaps shares a unified MapLibre GL JS + topology frontend (`ui/`) across two clean runtime architectures: a **4-container Docker + Host Bridge stack** for Desktop & Raspberry Pi, and a **100% self-contained Capacitor + Web Worker + Loopback Java Bridge** for Standalone Android.
 
 ---
 
-## 📦 Service & Port Layout
+## 🖥️ Desktop & Raspberry Pi Service Layout
 
 | Component | Default Port | Role |
 | :--- | :--- | :--- |
-| **`meshmaps-ui`** *(Nginx)* | `8513` -> `80` *(or `.env` `MESHMAPS_PORT`, e.g., `8613`)* | Serves `ui/` frontend, `.pmtiles` vector & Terrarium DEM tiles, and reverse-proxies `/api/*` routes. |
-| **`meshmaps-meshtastic-web`** | `8650` -> `8080` | Embedded Meshtastic Web UI container integrated with MeshMaps session switching. |
-| **Host BLE Daemon** *(`bridge/mesh_talker.py`)* | `127.0.0.1:8651` *(Host)* | Native Windows Python process managing BLE GATT (`bleak`), USB Serial, TCP sessions, Auto-Trace cooldowns, chat history, and GitHub self-updates. |
-| **`meshmaps-bridge`** | `8451` *(Internal Docker)* | Containerized bridge fallback for Linux/Docker-only TCP & Serial deployments. |
-| **`meshmaps-rf`** *(`rf_engine.py` + `relay_planner.py`)* | `8460` *(Internal Docker)* | Continuous 906.875 MHz DSM coverage solver + HTTP API for the Optimal KING Relay Site Planner (`/api/relay-planner`). |
+| **`meshmaps-ui`** *(Nginx)* | `8513` -> `80` *(or `.env` `MESHMAPS_PORT`)* | Serves `ui/`, `.pmtiles` & cached Terrarium DEM tiles, and reverse-proxies `/api/*` routes. |
+| **`meshmaps-meshtastic-web`** | `8450` / `8650` -> `8080` | Embedded `@meshtastic/web` container synced with MeshMaps radio switching. |
+| **Host BLE Daemon** *(`bridge/mesh_talker.py`)* | `127.0.0.1:8651` *(Windows Host)* | Native Python process managing Windows BLE GATT (`bleak`), USB Serial, TCP sessions, 34s Auto-Trace sweeps, and self-updates. |
+| **`meshmaps-bridge`** | `8451` *(Internal Docker)* | Containerized Python bridge for Raspberry Pi (`linux/arm64`) and Linux/macOS (`linux/amd64`) USB Serial & TCP deployments. |
+| **`meshmaps-rf`** *(`rf_engine.py` + `relay_planner.py`)* | `8460` *(Internal Docker)* | Continuous 906.875 MHz DSM propagation solver + Optimal KING Relay Site Planner API (`/api/relay-planner`). |
 
 ---
 
-## 🔄 Windows Host BLE Watchdog Lifecycle (`scripts/meshmaps-daemon.ps1`)
+## 📱 Android Standalone Architecture (`com.prymz.meshmaps`)
 
-When launched via `Start-MeshMaps.bat`:
-1. `meshmaps-daemon.ps1` acquires a single-instance named mutex (`Local\MeshMapsHostDaemonV5`) so duplicate background loops never spawn.
-2. Monitors `meshmaps-ui` container health and ensures `bridge/mesh_talker.py` is listening on `:8651`.
-3. Respects `data/ui/.updating_lock` during self-updates and tracks `data/ui/.last_opened_boot` so container restarts never spam extra browser tabs.
+Inside the standalone **`15.3 MB` `.apk`**, zero external servers or containers are used:
 
----
-
-## 🔗 Key Internal API Endpoints (Proxied via `meshmaps-ui`)
-
-* `GET /api/status` — Live bridge health, connected radio metadata, and `auto_trace` state (`idle`, `probing`, `cooldown`, `complete`).
-* `GET /api/map-state` — Combined live snapshot of `mesh-nodes.json`, `mesh-traces.json`, and radio session info.
-* `GET /api/v1/session` — Active radio address, node ID, and `switch_epoch` for instant multi-tab/iframe radio switch sync.
-* `GET /api/v1/connectedness` — 5-pillar Mesh Connectedness score breakdown (`0–100`), KING count, and link counts.
-* `GET /api/trace-history` — Historical Auto-Trace sweep archive.
-* `GET /api/relay-planner?top=5` & `POST /api/relay-planner/audit` — Proxied to `meshmaps-rf:8460` for Optimal KING Site ranking and single-pin mast height audits.
-* `GET /api/update-status`, `GET /api/update-progress`, `POST /api/apply-update` — GitHub release check and detached 3-step self-updater control.
+| Component | Endpoint / Thread | Role |
+| :--- | :--- | :--- |
+| **Capacitor WebView Shell** | `https://localhost` | Hosts shared `ui/` + responsive foldable/mobile UX (`foldable-ux.ts`), intercepting `/api/*` in-process (`native-entry.ts`). |
+| **BLE & TCP Radio Engine** | `ble-radio-manager.ts` + `MeshMapsSweepPlugin` | Direct Meshtastic Protobuf encoding/decoding over Capacitor BLE GATT and native Java TCP sockets, with per-radio `switch_epoch` cache isolation. |
+| **906.875 MHz RF Worker** | Dedicated Web Worker (`rf-worker.ts`) | Off-main-thread 2-edge Deygout diffraction + KING Site Planner projecting `480×480` Mercator quads onto 2D & 3D Terrain. |
+| **`MeshMapsLocalWebServer`** | `127.0.0.1:8450` *(Loopback only)* | Token-authenticated (`256-bit` CSPRNG) HTTP/1.1 bridge serving offline `@meshtastic/web v2.8.1` + SQLite WASM from APK assets (plus opt-in `127.0.0.1:4403` TCP stream relay). |
+| **`MeshMapsSweepService`** | Android Foreground Service | `connectedDevice` foreground service holding a renewable partial WakeLock so BLE keepalives and 34s Auto-Trace sweeps continue cleanly with the screen off. |
+| **Service Worker + IndexedDB** | `sw.js` + `offline-tiles.ts` | Caches Terrarium DEM tiles (`meshmaps-dem-v1`), OpenFreeMap styles/sprites, and imported `.pmtiles` blobs offline. |
 
 ---
 
-## 📂 Runtime State & Diagnostic Logs (`data/ui/`)
+## 🔗 Core Internal API Routes
 
-All runtime state files and logs live inside `data/ui/` (git-ignored so user data never pollutes commits):
+* `GET /api/status` — Bridge health, active radio metadata, and `autoTrace` state (`idle`, `probing`, `cooldown`, `complete`).
+* `GET /api/v1/session` — Active radio address, node ID, and `switch_epoch` for instant multi-frame sync.
+* `GET /api/v1/connectedness` — 5-pillar Mesh Connectedness score breakdown (`0–100`), KING count, and link tallies.
+* `GET /api/trace-history` & `POST /api/trace-history/clear` — Historical Auto-Trace sweeps and confirmed single-trace log.
+* `GET /api/relay-planner` & `POST /api/relay-planner/audit` — Optimal KING Site ranking and custom coordinate mast-height audit.
 
-* `mesh-nodes.json` / `mesh-traces.json` — Live hydrated node coordinates, telemetry, and verified traceroute paths.
-* `rf-coverage.geojson` — Latest 906.875 MHz signal contour polygons and LOS links generated by `meshmaps-rf`.
-* `host_ble_daemon.log` & `host_ble_daemon.log.err` — Primary log for BLE scans, GATT pairing, fast delta NodeDB sync, and `AUTO-TRACE` progress.
-* `self_update.log` & `update-progress.json` — Full stdout/stderr transcript and step state from the 1-click self-updater.
+---
 
-### Quick Container Log Commands
-```powershell
-docker logs --tail 60 meshmaps-ui
-docker logs --tail 60 meshmaps-rf
-docker logs --tail 60 meshmaps-bridge
-```
+## 📂 Diagnostic Logs
+
+* **Android:** Open **`☰` → Radio Switcher** to inspect the live on-device bridge & traceroute event log (or run `adb logcat -s MeshWeb8450 Capacitor`).
+* **Windows Host BLE Daemon:** `data/ui/host_ble_daemon.log` & `data/ui/host_ble_daemon.log.err`.
+* **Docker Containers (Desktop / Raspberry Pi):**
+  ```bash
+  docker logs --tail 60 meshmaps-ui
+  docker logs --tail 60 meshmaps-rf
+  docker logs --tail 60 meshmaps-bridge
+  ```

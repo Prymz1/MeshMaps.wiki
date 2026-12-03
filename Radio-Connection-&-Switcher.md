@@ -1,56 +1,56 @@
 # 📻 Radio Connection & Switcher
 
-MeshMaps supports connecting to Meshtastic radios over **Bluetooth LE (BLE)**, **Wi-Fi / TCP**, and **USB Serial**, and lets you hot-swap between multiple local or remote radios without restarting Docker.
+MeshMaps supports connecting to Meshtastic radios over **Bluetooth LE (BLE)**, **Wi-Fi / TCP**, and **USB Serial**, and lets you hot-swap between multiple local or remote radios without restarting the app or Docker.
 
 ---
 
 ## 🔌 Opening the Radio Switcher
 
-Click the **Switcher** button in the top-left header panel of MeshMaps to open the **Radio Switcher & Pairing** modal, or access the embedded **Meshtastic Web** client directly from the top navigation tabs.
+Click the top-right **`☰`** menu in MeshMaps and choose **Radio Switcher** (or **Meshtastic Web** to jump straight into channels, messaging, and device settings).
 
 ---
 
-## 🔵 Connecting via Bluetooth LE (Windows Host BLE)
+## 🔵 Connecting via Bluetooth LE (Android & Windows)
 
-1. Make sure Bluetooth is enabled on yourMeshtastic radio and that **no phone app or other Web Bluetooth browser tab** is currently holding an active GATT connection to the node.
-2. Click **Switcher** → **Scan BLE** (the host bridge scans nearby advertisements and filters for Meshtastic GATT service UUIDs).
+1. Wake your Meshtastic radio's screen and make sure **no other phone app or Web Bluetooth browser tab** is currently holding an active GATT connection to that node.
+2. Open **`☰` → Radio Switcher** and click **Scan BLE Radios**.
 3. Select your node from the discovered list:
-   * **Already Paired in Windows:** Connects within ~3–5 seconds using **Fast Cached Sync**, immediately hydrating cached nodes while pulling fresh `lastHeard` / hop counts in the background.
-   * **First-Time PIN Pairing:** If the radio displays a 6-digit Bluetooth PIN (or uses a fixed PIN such as `123456` / `000000`), enter the PIN when prompted so Windows bonds the GATT session cleanly.
+   * **Android Standalone App:** Triggers the system BLE bond prompt automatically on first connection if required by firmware, then hydrates instantly from local per-radio storage on future reconnects.
+   * **Windows Host BLE:** Click **`🔑 PIN`** on first-time pairing to enter the 6-digit code shown on your radio's screen; once bonded, click **Connect** for ~3-second **Fast Cached Sync**.
 
 ---
 
 ## 🌐 Connecting via Wi-Fi / TCP (or Tailscale)
 
-For Wi-Fi-enabled ESP32/Linux nodes or remote nodes reachable over a Tailscale mesh:
+For Wi-Fi-enabled ESP32/Linux nodes or remote base stations reachable over Tailscale (IPv4 or `[IPv6]:port`):
 
-1. Open **Switcher**.
-2. Enter `tcp://<NODE_IP>:4403` (or just the IP/hostname) and click **Connect**.
+1. Open **`☰` → Radio Switcher**.
+2. Under **Add Wi-Fi / TCP Node**, enter `<NODE_IP>:4403` (or just `<NODE_IP>`) and an optional friendly label, then click **Connect TCP**.
 3. MeshMaps maintains persistent session state and automatically reconnects if the radio reboots.
 
 ---
 
-## 🔌 Connecting via USB Serial
+## 🔌 Connecting via USB Serial (Windows, Linux & Raspberry Pi)
 
-1. Plug your Meshtastic radio into a USB data cable.
-2. In **Switcher**, choose the detected serial port (e.g., `COM5` on Windows or `/dev/ttyACM0` on Linux) and click **Connect**.
+1. Plug your Meshtastic radio in with a **data-capable USB cable**.
+2. In **Radio Switcher**, click **Scan Radios**, choose the detected serial port (`COMx` on Windows or `/dev/ttyACM0` / `/dev/ttyUSB0` on Linux/Raspberry Pi), and click **Connect**.
 
 ---
 
-## 🔄 Live Multi-Radio Switching
+## 🔄 Live Multi-Radio Switching & Cache Isolation
 
-If you operate multiple radios—such as a roof-mounted solar base station alongside a portable handheld node:
+If you operate multiple radios—such as a rooftop solar base station alongside a handheld field node:
 
-* Switching radios in **Switcher** increments the session `switch_epoch`, clears stale per-origin route caches, re-centers active origin topology on the newly selected node, and broadcasts a live sync event to the embedded Meshtastic Web UI so chat channels and node lists update in lockstep.
-* Each radio's NodeDB cache and broadcast/DM chat history are stored safely under `data/ui/` so switching back is near-instant.
+* Switching radios increments the session `switch_epoch`, isolates per-radio route/trace caches so topologies never bleed across nodes, re-centers origin LOS rays on the newly active radio, and syncs the embedded **Meshtastic Web** client automatically.
+* You can clear any individual radio's cached NodeDB/history at any time via **Clear Cache** in Radio Switcher.
 
 ---
 
 ## 📍 Origin GPS Fallback
 
-If your active indoor or portable node does not have a live satellite GPS lock (`sats=0`) or fixed position programmed:
-* MeshMaps can fall back to **Device/Browser GPS** or a saved local coordinate so distance rings, line-of-sight rays, and traceroute origin lines still render accurately from your location.
+If your active portable or indoor node does not have a satellite GPS lock (`sats=0`) or fixed coordinates programmed:
+* MeshMaps falls back seamlessly to **Device / Browser GPS** (or a saved local coordinate) so distance rings, Fresnel LOS cross-sections, RF heatmaps, and traceroute origin lines still render accurately from your real location.
 
 ---
 
-**Next Step:** Map verified multi-hop paths in **[[Auto-Trace & Mesh Connectedness]]**.
+**Next Step:** Map verified multi-hop paths and inspect battery telemetry in **[[Auto-Trace & Mesh Connectedness]]**.

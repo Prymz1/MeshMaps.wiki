@@ -1,24 +1,49 @@
 # 🚀 Installation & Quick Start
 
-MeshMaps runs locally via Docker Compose paired with a lightweight Windows Host Bluetooth LE (BLE) daemon (or native Linux networking), keeping your node database, traceroute sweeps, and offline map tiles completely under your control.
+MeshMaps is packaged cleanly across **Android**, **Raspberry Pi / Linux Docker**, and **Windows / macOS Desktop** so you only download the files for the platform you want to run—compiled `.apk` binaries live exclusively on GitHub Releases and never bloat `git clone` or `git pull`.
 
 ---
 
-## 📋 Prerequisites
+## 📱 Option 1: Android Standalone App (`.apk` — Zero PC or Server Needed)
 
-* **Docker Desktop** (Windows/macOS) or **Docker Engine + Compose plugin** (Linux)
-* **Git** (for cloning and 1-click self-updates)
-* **Windows Host BLE Users:** **Python 3.10+** and a Bluetooth 4.2+ adapter (built-in laptop/desktop Wi-Fi+BT card or USB dongle)
+Run the complete MeshMaps stack natively on Android 7.0+ phones, tablets, and foldables:
+
+1. Download **[`MeshMaps-Android.apk`](https://github.com/Prymz1/MeshMaps/releases/latest/download/MeshMaps-Android.apk)** (`15.3 MB`) from **[GitHub Releases](https://github.com/Prymz1/MeshMaps/releases/latest)**.
+2. Open the `.apk` on your Android device to install and launch **MeshMaps**.
+3. Grant **Nearby Devices (Bluetooth)**, **Location**, and **Notifications** permissions when prompted.
+4. Tap **`☰` → Radio Switcher** to connect over **Bluetooth LE** or **Wi-Fi / TCP**.
+
+👉 See **[[Android Standalone App]]** for full details on screen-off Auto-Trace sweeps, foldable/split-screen support, offline DEM/`.pmtiles` caching, and building from source.
 
 ---
 
-## 🪟 One-Click Windows Setup (`Start-MeshMaps.bat`)
+## 🍓 Option 2: Raspberry Pi / CasaOS / Portainer (`ghcr.io` — Zero Repo Clone Needed)
 
-Because Docker Desktop on Windows runs inside a WSL2 Linux VM without native Bluetooth LE pass-through, MeshMaps includes a native Windows bootstrapper and background host daemon (`meshmaps-daemon.ps1`) that bridges Windows BLE/Serial radios directly into the UI.
+Prebuilt multi-arch container images (`linux/arm64` for Raspberry Pi 4/5 and `linux/amd64` for x86 servers) are published automatically to GitHub Container Registry:
 
-1. Clone the repository:
+```bash
+curl -fsSL https://raw.githubusercontent.com/Prymz1/MeshMaps/main/docker-compose.ghcr.yml -o docker-compose.yml
+docker compose up -d
+```
+
+* Open **`http://<HOST_IP>:8513`** in any browser on your LAN or Tailscale network.
+* **Portainer / CasaOS / Unraid:** Paste the contents of [`docker-compose.ghcr.yml`](https://raw.githubusercontent.com/Prymz1/MeshMaps/main/docker-compose.ghcr.yml) into a new Stack and deploy.
+* **USB Serial Radios on Linux / Pi:** Uncomment the `devices:` block (`/dev/ttyACM0` or `/dev/ttyUSB0`) under `meshmaps-bridge` in `docker-compose.ghcr.yml`.
+
+---
+
+## 🪟 Option 3: One-Click Windows Desktop Setup (`Start-MeshMaps.bat`)
+
+Because Docker Desktop on Windows runs inside a WSL2 Linux VM without native Bluetooth LE pass-through, MeshMaps includes a native Windows bootstrapper and background host daemon (`meshmaps-daemon.ps1`) that bridges Windows BLE and USB Serial radios directly into the UI.
+
+### Prerequisites
+* **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** installed and running (**Engine running**).
+* *(Python is configured automatically in a local `.venv` by `Start-MeshMaps.bat`.)*
+
+### Steps
+1. Clone the repository (or click **Code → Download ZIP** on GitHub):
    ```powershell
-   git clone [https://github.com/Prymz1/MeshMaps.git](https://github.com/Prymz1/MeshMaps.git)
+   git clone https://github.com/Prymz1/MeshMaps.git
    cd MeshMaps
    ```
 2. Launch MeshMaps:
@@ -29,28 +54,27 @@ Because Docker Desktop on Windows runs inside a WSL2 Linux VM without native Blu
    * Creates and populates the local `.venv` Python environment (`bridge/requirements.txt`) for Windows BLE (`bleak` + `meshtastic`).
    * Builds and starts the Docker stack (`meshmaps-ui`, `meshmaps-bridge`, `meshmaps-rf`, and `meshmaps-meshtastic-web`).
    * Starts the background `meshmaps-daemon.ps1` watchdog on `127.0.0.1:8651` to manage radio sessions.
-   * Opens the MeshMaps dashboard in your default browser once healthy (`http://127.0.0.1:8513/` by default, or your custom `MESHMAPS_PORT` in `.env`).
+   * Opens the MeshMaps dashboard automatically at **`http://127.0.0.1:8513/`**.
+4. **To stop MeshMaps cleanly:** Double-click **`Stop-MeshMaps.bat`**.
 
 ---
 
-## 🐧 Linux / Docker Compose Deployment
-
-On Linux hosts (x86_64 or Raspberry Pi 5 64-bit), you can bring up the entire stack directly via Docker Compose:
+## 🐧 Option 4: Linux & macOS Desktop (Build from Source)
 
 ```bash
-git clone [https://github.com/Prymz1/MeshMaps.git](https://github.com/Prymz1/MeshMaps.git)
+git clone https://github.com/Prymz1/MeshMaps.git
 cd MeshMaps
-docker compose up -d --build
+chmod +x start-meshmaps.sh
+./start-meshmaps.sh
 ```
 
-* For TCP/Wi-Fi Meshtastic nodes, connect directly via IP in the **Radio Switcher**.
-* For USB Serial nodes on Linux, pass your serial device (e.g., `/dev/ttyACM0` or `/dev/ttyUSB0`) to `meshmaps-bridge` in `docker-compose.yml`.
+Then open **`http://127.0.0.1:8513`** in your browser.
 
 ---
 
-## ⚙️ Customizing Ports (`.env`)
+## ⚙️ Customizing Desktop Ports (`.env`)
 
-If the default UI port conflicts with another self-hosted service, create or edit `.env` in the repository root:
+If port `8513` conflicts with another local service, copy `.env.example` to `.env` and set your preferred port:
 
 ```ini
 MESHMAPS_PORT=8613
@@ -64,24 +88,19 @@ docker compose up -d --force-recreate meshmaps-ui
 
 ---
 
-## 🔄 1-Click GitHub Self-Updates
+## 🔄 Updating MeshMaps
 
-MeshMaps checks GitHub tags once at page load without polling in the background during your session:
-
-1. When a newer release tag is available on `origin`, a **New Version Available** modal appears with release notes (and an amber `(vX.Y.Z ↑)` link lights up next to the version badge in the top-left header).
-2. Click **Update & Restart** to run the automated 3-step updater:
-   * **Step 1/3:** Fetches tags, pulls `origin/main` with `--rebase --autostash`, and updates host `.venv` dependencies if `bridge/requirements.txt` changed.
-   * **Step 2/3:** Rebuilds and force-recreates `meshmaps-ui`, `meshmaps-bridge`, and `meshmaps-rf` so updated Nginx templates and RF solvers take effect immediately.
-   * **Step 3/3:** Recycles the Windows Host BLE bridge (`:8651`) cleanly and reloads the browser tab once `/api/status` returns `200 OK`.
-
-### Manual Update Fallback
-If you ever prefer updating from the terminal:
-
-```powershell
-git pull --rebase --autostash origin main
-docker compose up -d --build --force-recreate meshmaps-ui meshmaps-bridge meshmaps-rf
-```
+* **Android:** Download the latest [`MeshMaps-Android.apk`](https://github.com/Prymz1/MeshMaps/releases/latest/download/MeshMaps-Android.apk) and install directly over your existing app (signed with the persistent release key so your cached nodes, chats, custom `mAh` values, and `.pmtiles` stay intact).
+* **Raspberry Pi / `ghcr.io`:**
+  ```bash
+  docker compose pull && docker compose up -d
+  ```
+* **Desktop Source Checkout:** Click **Update & Restart** when the in-app **New Version Available** badge appears, or run manually:
+  ```powershell
+  git pull --rebase --autostash origin main
+  docker compose up -d --build --force-recreate meshmaps-ui meshmaps-bridge meshmaps-rf
+  ```
 
 ---
 
-**Next Step:** Connect your first node in **[[Radio Connection & Switcher]]**.
+**Next Step:** Connect your first node in **[[Radio Connection & Switcher]]** or explore **[[Android Standalone App]]**.
