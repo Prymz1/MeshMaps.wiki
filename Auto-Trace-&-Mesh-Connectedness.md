@@ -42,8 +42,8 @@ Meshtastic firmware broadcasts battery percentage and voltage over the air, **no
 
 1. Tap the **`<N>mAh ✎`** pill button (available both when live telemetry is active and when a node is awaiting telemetry).
 2. Pick a 1-tap preset (**`700`**, **`1200`**, **`2000`**, **`3200`**, **`5000`**, **`10Ah`**, **`20Ah`**) or type your exact custom pack size (**`100` – `500,000 mAh`**) and tap **Save**.
-3. Toggle **`☀ Solar`** for solar-assisted base stations/repeaters, or tap **`Auto`** anytime to revert to the hardware-inferred default capacity.
-4. Custom capacities are saved persistently per node ID and immediately recalculate estimated discharge runtime and charge rates. Node age badges display seconds/minutes under 60m and **2-decimal `hrs ago`** (`1.25 hrs ago`) at `>= 60` minutes.
+3. Toggle **`☀ Solar` ↔ `🔋 Battery`** for solar-assisted base stations/repeaters, or tap **`Auto`** anytime to revert to the hardware-inferred default capacity. Starting in `v3.9.2`, toggling **Solar → Battery** immediately switches curves and projections to Battery blue (`#38bdf8`) across Map Node cards, `#mmPowerModal`, and Tactical Client Node Details even on actively charging/external-power nodes, while sticky `extPower` / `solarV` flags automatically unlatch when battery-only (`<= 100%`) telemetry arrives.
+4. Custom capacities (`remMah / effDrawMa`, with live `Stored: X / Y mAh` readout) are saved persistently per node ID and immediately scale `Reserve` and `+6h` discharge projections consistently across Map Node cards and `#mmPowerModal`—remaining invariant across chart zoom horizons (`6hrs`, `12hrs`, `24hrs`, `1 week`, `All time`). Node age badges display seconds/minutes under 60m and **2-decimal `hrs ago`** (`1.25 hrs ago`) at `>= 60` minutes.
 
 ---
 

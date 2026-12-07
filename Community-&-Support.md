@@ -11,15 +11,15 @@ Need help setting up **MeshMaps** on Android, Raspberry Pi, or Desktop, troubles
 | **Setup Help, Ideas & Show & Tell** | [MeshMaps Discussions](https://github.com/Prymz1/MeshMaps/discussions) | Platform (Android `.apk`, Raspberry Pi `ghcr.io`, Windows/Linux), connection type (BLE / USB / TCP), radio hardware, or screenshots |
 | **Documentation & Guides** | [MeshMaps Wiki](https://github.com/Prymz1/MeshMaps/wiki) | Step-by-step setup, Android off-grid prep, Tactical Client & Chat, `.pmtiles` maps, Auto-Trace, and RF solver docs |
 | **Downloads & Checksums** | [GitHub Releases](https://github.com/Prymz1/MeshMaps/releases) | Latest signed `MeshMaps-Android.apk` and `SHA256SUMS.txt` |
-| **Reproducible Bugs** | [GitHub Issues](https://github.com/Prymz1/MeshMaps/issues) | Installed version (`v3.9.0`), platform, steps to reproduce, and relevant log output |
+| **Reproducible Bugs** | [GitHub Issues](https://github.com/Prymz1/MeshMaps/issues) | Installed version (`v3.9.2`), platform, steps to reproduce, and relevant log output |
 
 ---
 
 ## 🛠️ Quick Self-Checks Before Posting
 
 ### 1. Bluetooth LE Radio Not Appearing or Refusing Connection
-* Confirm your Meshtastic node's screen is awake and **not** actively connected to another phone app or Web Bluetooth tab (BLE nodes only accept one GATT client at a time).
-* **On Android:** Ensure **Nearby Devices** permission is granted in Android Settings → Apps → MeshMaps → Permissions.
+* Confirm your Meshtastic node's screen is awake and **not** actively connected to another phone app, host, or Web Bluetooth tab (BLE nodes only accept one GATT client at a time). If another MeshMaps host (such as a Raspberry Pi or Desktop) was connected earlier, click **Disconnect** there first so it persists `mode: "disconnected"` and releases the BlueZ/Windows link.
+* **On Android:** Ensure **Nearby Devices** permission is granted in Android Settings → Apps → MeshMaps → Permissions. Watch Radio Switcher's live **`NEARBY` / `OFFLINE` / `OS LINK`** badges during scans.
 * **On Windows / Linux:** Click **`🔑 PIN`** next to the node in Radio Switcher to renew the Bluetooth bond and enter the 6-digit PIN shown on your radio.
 
 ### 2. Updating to the Latest Version

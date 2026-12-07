@@ -32,10 +32,12 @@ Inside the standalone `.apk`, zero external servers or containers are used:
 
 ---
 
-## 🔒 Security & HTTP Hardening (`v3.9.0`)
+## 🔒 Security & Proxy Hardening (`v3.9.0` – `v3.9.2`)
 
 * **Origin & Request Guards:** Python HTTP endpoints omit wildcard CORS / Private Network Access headers, block `Sec-Fetch-Site: cross-site` (`403`), reject simple-POST `Content-Type` (`415`), and enforce a `256 KB` `Content-Length` ceiling (`413`).
 * **Key Redaction & SSRF Guards:** `GET /api/radio-config` redacts raw 32-byte `privateKey` behind `hasPrivateKey`, and `POST /api/connect` validates TCP targets (`_validate_tcp_target`) against self-loops, internal service ports, and link-local metadata endpoints while permitting `127.0.0.1:4403` and LAN/Tailscale radios.
+* **Nginx Non-Idempotent Proxy Safety (`v3.9.2`):** `/api/` and `/bridge/` configure `proxy_next_upstream error timeout;` and `proxy_next_upstream_tries 1;` (with `65s` read timeout) so non-idempotent `POST` calls (`/api/connect`, `/api/disconnect`, `/api/history/sync`, `/api/chat/send`) never auto-replay on transient timeouts.
+* **Linux BlueZ Lifecycle (`v3.9.2`):** `docker-compose.linux-ble.yml` layers BlueZ D-Bus access onto `meshmaps-bridge`, cleanly tearing down active GATT connections on `SIGTERM` and releasing stale OS links before scans or connects.
 
 ---
 
@@ -43,11 +45,20 @@ Inside the standalone `.apk`, zero external servers or containers are used:
 
 * `GET /api/status` — Bridge health, active radio metadata, and `autoTrace` state (`idle`, `probing`, `cooldown`, `complete`).
 * `GET /api/v1/session` — Active radio address, node ID, and `switch_epoch` for instant multi-frame sync.
-* `GET /api/v1/chats` & `POST /api/chat/send` — Normalized broadcast/DM history, `replyId` quotes, and self-reply protection.
+* `POST /api/connect` & `POST /api/disconnect` — Connect BLE/Serial/TCP radios or persist sticky `mode: "disconnected"` (releasing Linux BlueZ OS links).
+* `GET /api/v1/chats`, `POST /api/chat/send` & `POST /api/history/sync` — Normalized broadcast/DM history with smart multi-radio combining, `replyId` quotes, self-reply protection, and Store-and-Forward (`CLIENT_HISTORY`) multi-session history sync.
 * `GET /api/radio-config`, `POST /api/radio-config`, `POST /api/channels/save`, `POST /api/node-admin` — Full 8+13+17 Meshtastic config & admin parity.
 * `GET /api/v1/connectedness` — 5-pillar Mesh Connectedness score breakdown (`0–100`), KING count, and link tallies.
 * `GET /api/trace-history` & `POST /api/trace-history/clear` — Historical Auto-Trace sweeps and confirmed single-trace log.
 * `GET /api/relay-planner` & `POST /api/relay-planner/audit` — Optimal KING Site ranking and custom coordinate mast-height audit.
+* `GET /api/update-status` & `POST /api/apply-update` — Monotonic-TTL release check and 1-click self-update trigger.
+
+---
+
+## 🧪 Automated Verification & GitHub Wiki Sync
+
+* **Regression Suite (`R1–R15`):** Automated Python `unittest` and Node.js `--test` suites in `tests/` verify BLE discovery/switcher state machines, smart multi-radio chat combining, Store-and-Forward sync, power telemetry math, HTTP/WebView security hardening, and wiki sync integrity.
+* **Automated Wiki Sync:** Repo-tracked wiki sources live under `wiki/` and are kept in sync with `VERSION` and `README.md` via `scripts/sync_wiki.py` (invoked by `scripts/git-hooks/pre-commit`, `scripts/tag_release.ps1`, and `.github/workflows/wiki-sync.yml` on `main` pushes and `v*` tags).
 
 ---
 

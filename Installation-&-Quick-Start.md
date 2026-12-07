@@ -29,7 +29,7 @@ docker compose up -d
 * Open **`http://<HOST_IP>:8513`** in any browser on your LAN or Tailscale network.
 * **Portainer / CasaOS / Unraid:** Paste the contents of [`docker-compose.ghcr.yml`](https://raw.githubusercontent.com/Prymz1/MeshMaps/main/docker-compose.ghcr.yml) into a new Stack and deploy.
 * **USB Serial Radios on Linux / Pi:** Uncomment the `devices:` block (`/dev/ttyACM0` or `/dev/ttyUSB0`) under `meshmaps-bridge` in `docker-compose.ghcr.yml`.
-* **Bluetooth LE on Linux / Pi:** Uncomment `/var/run/dbus:/var/run/dbus` and `cap_add: [NET_ADMIN, NET_RAW]` under `meshmaps-bridge` in `docker-compose.ghcr.yml` (or use `docker-compose.linux-ble.yml` on source checkouts).
+* **Bluetooth LE on Linux / Pi:** Uncomment `/var/run/dbus:/var/run/dbus` and `cap_add: [NET_ADMIN, NET_RAW]` under `meshmaps-bridge` in `docker-compose.ghcr.yml` (or use `docker-compose.linux-ble.yml` on source checkouts). Starting in `v3.9.2`, container `SIGTERM` cleanly releases BlueZ GATT links, and clicking **Disconnect** persists `mode: "disconnected"` so another host (Windows or Android) can claim the radio without contention.
 
 ---
 
@@ -69,7 +69,7 @@ chmod +x start-meshmaps.sh
 ./start-meshmaps.sh
 ```
 
-*(On Linux hosts with BlueZ D-Bus `/var/run/dbus/system_bus_socket`, `start-meshmaps.sh` automatically layers `docker-compose.linux-ble.yml` for direct Bluetooth LE scanning & pairing.)*
+*(On Linux hosts with BlueZ D-Bus `/var/run/dbus/system_bus_socket`, `start-meshmaps.sh` automatically layers `docker-compose.linux-ble.yml` for direct Bluetooth LE scanning, `SIGTERM` disconnect cleanup, and D-Bus orphan release.)*
 
 Then open **`http://127.0.0.1:8513`** in your browser.
 
