@@ -1,13 +1,14 @@
-# 🗺️ Offline Maps, DEM Caching & Routing
+# 🗺️ Offline Maps, Units, DEM Caching & Routing
 
-MeshMaps renders vector basemaps and 3D terrain via **MapLibre GL JS** and **Protomaps (`.pmtiles`)**—delivering fast dark, street, light, satellite, and 3D terrain views across Android, Windows, Raspberry Pi, Linux, and macOS with zero proprietary map API keys.
+MeshMaps renders vector basemaps and 3D terrain via **MapLibre GL JS** and **Protomaps (`.pmtiles`)**—opening by default on **Dark Tactical (`ofm:dark`)** with 3D terrain & buildings and delivering fast street, light, satellite, and offline views across Android, Windows, Raspberry Pi, Linux, and macOS with zero proprietary map API keys.
 
 ---
 
-## 🧱 Basemaps & Offline Protomaps (`.pmtiles`)
+## 🧱 Basemaps, Global `Mi`/`Km` Toggle & Offline `.pmtiles`
 
-Under **`🗺️ Layers` → `Basemap`**, switch seamlessly between online **OpenFreeMap** styles (`Global Streets & 3D`, `Dark Tactical`, `Light Clean`) and local **Offline `.pmtiles`** vector archives:
+Under **`🗺️ Layers` → `Basemap`**, switch seamlessly between online **OpenFreeMap** styles (**`Dark Tactical`** default, `Global Streets & 3D`, `Light Clean`) and local **Offline `.pmtiles`** vector archives:
 
+* **Single Dynamic `ScaleControl` & Global `Mi` / `Km` Unit Toggle:** Toggle **`Mi`** or **`Km`** once to update the map scale bar, node distances, Fresnel LOS profiles, Past Node Tracing, Relay Planner, Mobile/Foldable UX, and Tactical Client Node Details simultaneously.
 * **Android Standalone App:**
   1. Open **`🗺️ Layers` → `💾 Offline Maps & DEM Cache`** and tap **`📥 Import .pmtiles`**.
   2. Pick your regional `.pmtiles` archive; MeshMaps copies it into persistent on-device IndexedDB storage and registers it under the `pmtiles://` protocol.
@@ -43,4 +44,4 @@ Open the **`🧭 Route`** tab (Android) or **GPS Navigation & Routing** panel (D
 
 ---
 
-**Next Step:** Review system services, ports, and logs in **[[Architecture & Ports]]**.
+**Next Step:** Review system services, ports, security hardening, and logs in **[[Architecture & Ports]]**.

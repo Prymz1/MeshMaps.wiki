@@ -1,6 +1,6 @@
-# 📱 Android Standalone App (`v3.8.0`)
+# 📱 Android Standalone App (`v3.9.0`)
 
-The **MeshMaps Standalone Android App** (`com.prymz.meshmaps`) packages the entire MeshMaps ecosystem into a single **`15.3 MB` offline-capable `.apk`**—requiring zero external servers, Docker containers, or internet connectivity in the field.
+The **MeshMaps Standalone Android App** (`com.prymz.meshmaps`) packages the entire MeshMaps ecosystem into a single **offline-capable `.apk`**—requiring zero external servers, Docker containers, or internet connectivity in the field.
 
 📦 **Direct Download:** **[`MeshMaps-Android.apk`](https://github.com/Prymz1/MeshMaps/releases/latest/download/MeshMaps-Android.apk)** *(Android 7.0+, `minSdk 24` / `targetSdk 36`)*
 
@@ -8,12 +8,13 @@ The **MeshMaps Standalone Android App** (`com.prymz.meshmaps`) packages the enti
 
 ## ✨ What Runs On-Device
 
-* **906.875 MHz RF SPLAT Web Worker:** Computes 2-edge Deygout knife-edge terrain diffraction on a dedicated background Web Worker and drapes non-power-of-two Mercator quads seamlessly across both flat **2D** and **3D Terrain** without dropping UI frames.
+* **906.875 MHz RF SPLAT Web Worker:** Computes 2-edge Deygout knife-edge terrain diffraction on a dedicated background Web Worker with **smooth cartographic iso-dBm contours**, **dynamic live-horizon auto-updates** (matching the Nodes tab live time horizon), and non-power-of-two Mercator quad draping across both **Dark Tactical** 2D and **3D Terrain**.
 * **Single-Node `📡 Viewshed` Mode:** Tap any node on the map and press **`📡 Viewshed`** to isolate that specific node's 906.875 MHz terrain propagation footprint; tap **`✕ Full Mesh`** on the top status pill to return to multi-emitter mesh coverage.
 * **Native Bluetooth LE & Wi-Fi/TCP Radio Manager:** Connects directly to Meshtastic GATT (`6ba1b218-...`) or TCP (`:4403`) nodes, caches each radio's NodeDB, channels, traces, and chat history locally per `switch_epoch`, and auto-reconnects cleanly.
 * **Screen-Off `34s` Auto-Trace Foreground Service:** Keeps your BLE LoRa connection and automated 34-second traceroute sweeps running reliably with the phone screen off, displaying live battery %, online node count, and GNSS satellites in a compact monochrome status notification.
-* **100% Offline Embedded `@meshtastic/web` (`127.0.0.1:8450`):** Ships a token-authenticated loopback bridge serving `@meshtastic/web v2.8.1` + SQLite WASM directly from APK assets so messaging, channel QR codes, and full radio/module configuration work completely off-grid.
-* **Foldable & Android OS Multi-Window Ready:** Auto-expands edge-to-edge when unfolding devices like the Samsung Galaxy Z Fold series (switching smoothly between a thumb-friendly 5-tab bottom sheet on cover screens and a floating side-docked card on wide/landscape displays) and works side-by-side with other apps in Android OS Split-Screen.
+* **100% Offline Native Tactical Client & Chat:** Ships MeshMaps' native `mobile-chat.html` + TypeScript Protobuf/BLE stack directly inside the APK—supporting broadcast/DM threads, quote-jump replies, Bell radial quick-chat, 5-section **Node Details** modal, and full **8 Radio + 13 Module + 17 Admin** Meshtastic config parity without needing `@meshtastic/web` or `:8450`.
+* **Reliable Past-Chat & Multi-Radio Isolation:** Extended multi-wave Store & Forward (`S&F`) history drains, `clampMeshTs` normalization, and per-radio isolated caches ensure past messages load cleanly after disconnects or radio switches.
+* **Foldable, Multi-Window & Global `Mi`/`Km` UX:** Auto-expands edge-to-edge when unfolding devices like the Samsung Galaxy Z Fold series (switching smoothly between a thumb-friendly 5-tab bottom sheet on cover screens and a floating side-docked card on wide/landscape displays), works in Android OS Split-Screen, and keeps **`Mi` / `Km`** units synchronized everywhere.
 
 ---
 
@@ -40,7 +41,7 @@ Before heading into an area without cellular coverage:
 
 ## 🔗 Optional `:4403` Local TCP Relay (Companion App Sharing)
 
-Inside **`☰` → Radio Switcher**, you can toggle the opt-in **`127.0.0.1:4403` Local TCP Relay** (disabled by default for security). When enabled, external Meshtastic clients on the same phone can connect via `127.0.0.1:4403` while MeshMaps holds the primary BLE link.
+Inside **`☰` → Radio Switcher**, you can toggle the opt-in **`127.0.0.1:4403` Local TCP Relay** (`MeshMapsTcpRelayServer`, disabled by default for security). When enabled, external Meshtastic clients on the same phone can connect via `127.0.0.1:4403` (validating Meshtastic `0x94 0xC3` stream magic) while MeshMaps holds the primary BLE link.
 
 ---
 
@@ -55,5 +56,3 @@ npm run apk:debug     # Debug APK -> mobile/android/app/build/outputs/apk/debug/
 npm run apk:release   # R8-minified Release APK
 npm run aab:release   # Play Store Android App Bundle (.aab)
 ```
-
-*(Note: `npm run build:web` automatically downloads and verifies SHA-256 digests for `@meshtastic/web v2.8.1` before packaging.)*

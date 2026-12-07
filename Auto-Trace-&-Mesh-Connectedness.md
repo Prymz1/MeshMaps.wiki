@@ -1,12 +1,12 @@
 # ⚡ Auto-Trace, Timeline, Spiderweb & Node Power
 
-Standard Meshtastic node maps only show where nodes sit—not how LoRa packets actually hop across terrain. MeshMaps actively probes live nodes to map verified hop-by-hop RF paths, visualizes topology in an interactive timeline and spiderweb, models per-node battery/solar runtime, and scores mesh resilience.
+Standard Meshtastic node maps only show where nodes sit—not how LoRa packets actually hop across terrain. MeshMaps actively probes live nodes to map verified hop-by-hop RF paths, visualizes topology in an interactive sweeps timeline and spiderweb, models per-node battery/solar runtime, and scores mesh resilience.
 
 ---
 
 ## 🛰️ Running an Auto-Trace Sweep
 
-Open the **Auto-Trace & Sweep** card (`📡 Trace` tab on Android or top-left panel on Desktop):
+Open the **Auto-Trace & Sweep** card (`📡 Trace` tab on Android or top-left panel on Desktop), or click the compact **top-left Node Status Bar dropdown** (`#mmHudRadioPill`) to quickly jump between radio stats and sweep controls:
 
 1. **Select Sweep Mode:**
    * **Untraced Live:** Probes only live nodes within your active time window that do not yet have a verified route.
@@ -14,7 +14,7 @@ Open the **Auto-Trace & Sweep** card (`📡 Trace` tab on Android or top-left pa
    * **Continuous Monitor:** Periodically re-probes aging routes (`>30m`) in the background.
 2. Click **▶ Auto-Trace**.
 3. **Firmware Cooldown Compliance (`34s`):** Meshtastic firmware enforces a strict ~30-second rate limit on `TRACEROUTE_APP` requests. MeshMaps spaces probes automatically (`34s` cooldown), highlights the actively probed node in pulsing amber, prioritizes manual single-node **Traceroute** clicks in a priority queue, and (on Android) keeps sweeps running cleanly while the screen is off via a foreground service.
-4. When the final target resolves, the probe indicator clears immediately and the completed sweep is archived.
+4. When the final target resolves, the probe indicator clears immediately, the completed sweep is archived, and you can tap **`Plot Last Sweep`** directly to overlay that sweep onto the map.
 
 ---
 
@@ -26,13 +26,13 @@ Open the **Auto-Trace & Sweep** card (`📡 Trace` tab on Android or top-left pa
 
 ---
 
-## 📊 Past Traces, Hop Timeline & Node Connectedness Spiderweb
+## 📊 Past Node Tracing, `All(x)` Sweeps Timeline & Spiderweb
 
 Click **`📊 Past Traces & Web`** in the Auto-Trace panel to open the analytics suite:
 
-* **⏱️ Traceroute Hop Timeline:** Collision-free interactive SVG timeline plotting Direct (`0 Hop`), `1 Hop`, `2 Hops`, and `3+ Hops` routes alongside purple Auto-Trace Sweep bands. Switch between **`Fit`**, **`2×`**, **`4×`** zoom, or **`Spaced`** sequence mode to inspect dense multi-day trace bursts side-by-side. Tap any point to inspect directional per-hop SNR and isolate that route on the map.
+* **⏱️ `All(x)` Sweeps & Traceroute Hop Timeline:** Collision-free interactive SVG timeline plotting Direct (`0 Hop`), `1 Hop`, `2 Hops`, and `3+ Hops` routes alongside purple Auto-Trace Sweep bands and an **`All(x)` sweeps** selector. Switch between **`Fit`**, **`2×`**, **`4×`** zoom, or **`Spaced`** sequence mode to inspect dense multi-day trace bursts side-by-side. Tap any point to inspect directional per-hop SNR and isolate that route on the map.
 * **🕸️ Node Connectedness Spiderweb & 5-Axis Radar:** Pinch-to-zoom and pan radial cobweb graph placing your active radio at the center and concentric `1-Hop`, `2-Hop`, and `3+ Hop` rings outward (`Live + Traced` or `Traced Only`), plus a **5-Axis Radar** view (`Reachability`, `KING Backbone`, `Multi-Hop Depth`, `SNR Margin`, `Web Density`).
-* **1-Tap Map Isolation & CSV Export:** Overlay any past single trace or entire Auto-Trace sweep onto the map (with an optional **Isolate** toggle and quick **`✕ Deselect Map`** strip), or export filtered routes to `.csv` (native Share/Save sheet on Android, direct download on Desktop).
+* **1-Tap Map Isolation, `Mi` / `Km` Units & CSV Export:** Overlay any past single trace or entire Auto-Trace sweep onto the map (with **`Plot Last Sweep`**, **Isolate** toggle, and **`✕ Deselect Map`** strip), read distances in your chosen **`Mi` / `Km`** unit, or export filtered routes to `.csv` (native Share/Save sheet on Android, direct download on Desktop).
 
 ---
 
@@ -43,7 +43,7 @@ Meshtastic firmware broadcasts battery percentage and voltage over the air, **no
 1. Tap the **`<N>mAh ✎`** pill button (available both when live telemetry is active and when a node is awaiting telemetry).
 2. Pick a 1-tap preset (**`700`**, **`1200`**, **`2000`**, **`3200`**, **`5000`**, **`10Ah`**, **`20Ah`**) or type your exact custom pack size (**`100` – `500,000 mAh`**) and tap **Save**.
 3. Toggle **`☀ Solar`** for solar-assisted base stations/repeaters, or tap **`Auto`** anytime to revert to the hardware-inferred default capacity.
-4. Custom capacities are saved persistently per node ID and immediately recalculate estimated discharge runtime and charge rates.
+4. Custom capacities are saved persistently per node ID and immediately recalculate estimated discharge runtime and charge rates. Node age badges display seconds/minutes under 60m and **2-decimal `hrs ago`** (`1.25 hrs ago`) at `>= 60` minutes.
 
 ---
 
